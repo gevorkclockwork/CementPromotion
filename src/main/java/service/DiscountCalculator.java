@@ -9,6 +9,12 @@ public class DiscountCalculator {
     private final BigDecimal pricePerKg;
 
     public DiscountCalculator(BigDecimal pricePerKg) {
+        if (pricePerKg == null || pricePerKg.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Цена за кг должна быть положительной"
+            );
+        }
+
         this.pricePerKg = pricePerKg;
     }
 

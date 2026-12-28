@@ -25,6 +25,21 @@ public class DiscountService {
             BigDecimal initialDiscount,
             BigDecimal discountStep) {
 
+        if (initialDiscount == null
+                || initialDiscount.compareTo(BigDecimal.ZERO) < 0
+                || initialDiscount.compareTo(BigDecimal.ONE) > 0) {
+            throw new IllegalArgumentException(
+                    "Начальная скидка должна быть от 0 до 1"
+            );
+        }
+
+        if (discountStep == null
+                || discountStep.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "Шаг скидки не может быть отрицательным"
+            );
+        }
+
         this.orderSources = orderSources;
         this.calculator = calculator;
         this.resultWriter = resultWriter;
@@ -51,7 +66,7 @@ public class DiscountService {
         List<Order> orders = getAllOrders();
         BigDecimal currentDiscount = initialDiscount;
 
-        Map<String, BigDecimal> companyTotals = new HashMap<>();
+        Map<String, BigDecimal> companyTotals = new LinkedHashMap<>();
 
         for (Order order : orders) {
             BigDecimal cost = calculator.calculateOrderCost(order, currentDiscount);

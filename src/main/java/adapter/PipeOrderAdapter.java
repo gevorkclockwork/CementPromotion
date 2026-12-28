@@ -17,6 +17,7 @@ public class PipeOrderAdapter implements OrderSource {
         this.filePath = filePath;
     }
 
+
     @Override
     public List<Order> readOrders() {
         List<Order> orders = new ArrayList<>();
@@ -24,22 +25,56 @@ public class PipeOrderAdapter implements OrderSource {
         try {
             List<String> lines = Files.readAllLines(filePath);
 
-            for (String line : lines) {
-                String[] parts = line.split("\\|");
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
 
-                LocalDateTime dateTime = LocalDateTime.parse(parts[0]);
-                String companyName = parts[1];
-                int quantity = Integer.parseInt(parts[2]);
+                if (line.isBlank()) {
+                    continue;
+                }
 
-                Order order = new Order(dateTime, companyName, quantity);
-                orders.add(order);
+                String[] parts = line.split("\\|", -1);
+
+                if (parts.length != 3) {
+                    throw new IllegalArgumentException(
+                            "Неверное количество полей: файл "
+                                    + filePath + ", строка " + (i + 1)
+                    );
+                }
+
+                try {
+                    LocalDateTime dateTime =
+                            LocalDateTime.parse(parts[0].trim());
+
+                    String companyName = parts[1].trim();
+                    int quantity = Integer.parseInt(parts[2].trim());
+
+                    if (companyName.isEmpty() || quantity <= 0) {
+                        throw new IllegalArgumentException(
+                                "Некорректные данные: файл "
+                                        + filePath + ", строка " + (i + 1)
+                        );
+                    }
+
+                    orders.add(new Order(dateTime, companyName, quantity));
+
+                } catch (java.time.format.DateTimeParseException
+                         | NumberFormatException e) {
+                    throw new IllegalArgumentException(
+                            "Ошибка данных: файл "
+                                    + filePath + ", строка " + (i + 1),
+                            e
+                    );
+                }
             }
 
         } catch (IOException e) {
-            throw new RuntimeException("Ошибка чтения файла", e);
+            throw new RuntimeException(
+                    "Ошибка чтения файла: " + filePath, e
+            );
         }
 
         return orders;
     }
+
 
 }
